@@ -1,4 +1,9 @@
 package ivangoma.wlbalancer.dto;
 
-public record UserRequestDTO(String username, String password){} 
+import jakarta.validation.constraints.NotBlank;
+
+public record UserRequestDTO(
+    @NotBlank String username,
+    @NotBlank String password
+){} 
 

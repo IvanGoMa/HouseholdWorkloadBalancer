@@ -7,6 +7,7 @@ import ivangoma.wlbalancer.dto.ChangePasswordDTO;
 import ivangoma.wlbalancer.dto.UserRequestDTO;
 import ivangoma.wlbalancer.dto.UserResponseDTO;
 import ivangoma.wlbalancer.service.UserService;
+import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -35,13 +36,10 @@ public class UserController {
     }
 
     @PostMapping()
-    public ResponseEntity<?> createUser(@RequestBody UserRequestDTO user) {
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserRequestDTO user) {
         
         try {
             UserResponseDTO response = service.createUser(user);
-            if (response == null){
-                return ResponseEntity.badRequest().body("Username already exists");
-            }
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
             
         } catch (Exception e) {
