@@ -33,28 +33,23 @@ public class UserService {
 
     public UserResponseDTO createUser(UserRequestDTO request){
 
-        try {
-            User user = userMapper.toEntity(request);
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-            User savedUser = repository.save(user);
-            return userMapper.toDTO(savedUser); 
-                      
-        } catch (DataIntegrityViolationException e) {
-            return null;
+        if (repository.findByUsername(request.username()).isPresent()){
+            throw new IllegalArgumentException("username already in use");
         }
+
+        User user = userMapper.toEntity(request);
+        
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User savedUser = repository.save(user);
+        return userMapper.toDTO(savedUser);
     }
 
 
     public void deleteUser(Long id) {
 
-        try {
-            Optional<User> optUser= repository.findById(id);
-            if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-            repository.delete(optUser.get());
-            
-        } catch (Exception e) {
-            throw e;
-        }
+        Optional<User> optUser= repository.findById(id);
+        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
+        repository.delete(optUser.get()); 
     }
 
     @Transactional
