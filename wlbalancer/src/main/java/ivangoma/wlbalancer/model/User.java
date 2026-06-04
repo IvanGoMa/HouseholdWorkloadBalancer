@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -36,7 +38,11 @@ public class User implements UserDetails{
     @Column(nullable = false)
     private String password;
 
+    @CreationTimestamp
+    @Column(updatable = false)
     private Timestamp createdAt;
+
+    @UpdateTimestamp
     private Timestamp updatedAt;
 
     @ManyToMany(mappedBy = "members")
@@ -64,66 +70,12 @@ public class User implements UserDetails{
         return password;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public Timestamp getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Timestamp createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Timestamp getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Timestamp updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
+   
     @Override
     public String getUsername() {
         return username;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public List<Household> getHouseholds() {
-        return households;
-    }
-
-    public void setHouseholds(List<Household> households) {
-        this.households = households;
-    }
-
-    public List<TaskOccurrence> getAssignedTasks() {
-        return assignedTasks;
-    }
-
-    public void setAssignedTasks(List<TaskOccurrence> assignedTasks) {
-        this.assignedTasks = assignedTasks;
-    }
-
-    public List<TaskCompleted> getCompletedTasks() {
-        return completedTasks;
-    }
-
-    public void setCompletedTasks(List<TaskCompleted> completedTasks) {
-        this.completedTasks = completedTasks;
-    }
 
     public void addAssignedTask(TaskOccurrence task) {
         assignedTasks.add(task);
