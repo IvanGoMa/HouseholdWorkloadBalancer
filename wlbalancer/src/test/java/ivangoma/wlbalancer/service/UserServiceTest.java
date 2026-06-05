@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import ivangoma.wlbalancer.config.JwtService;
 import ivangoma.wlbalancer.dto.UserRequestDTO;
 import ivangoma.wlbalancer.dto.UserResponseDTO;
 import ivangoma.wlbalancer.mapper.UserMapper;
@@ -32,11 +33,13 @@ public class UserServiceTest {
     
     private PasswordEncoder encoder = new BCryptPasswordEncoder();
 
+    private JwtService jwtService = new JwtService();
+
     private UserService service;
 
     @BeforeEach
     void setUp(){
-        service = new UserService(mapper, repo, encoder);
+        service = new UserService(mapper, repo, encoder, jwtService);
     }
 
     @SuppressWarnings("null")
