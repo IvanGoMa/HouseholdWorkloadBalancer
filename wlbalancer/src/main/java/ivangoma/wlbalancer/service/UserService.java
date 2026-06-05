@@ -43,11 +43,10 @@ public class UserService {
     }
 
 
-    public void deleteUser(Long id) {
+    public void deleteUser(long id) {
 
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-        repository.delete(optUser.get()); 
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
+        repository.delete(user);
     }
 
     @Transactional
@@ -79,10 +78,8 @@ public class UserService {
 
     public void changePassword(Long id, ChangePasswordDTO changePassword) {
         
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-
-        User user = optUser.get();
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
+        
         if (!passwordEncoder.matches(changePassword.oldPassword(), user.getPassword())) throw new BadCredentialsException("Incorrect old password");
 
         String encodedNewPassword = passwordEncoder.encode(changePassword.newPassword());
@@ -90,12 +87,9 @@ public class UserService {
         repository.save(user);
     }
 
-    public void changeUsername(Long id, String newUsername) {
+    public void changeUsername(long id, String newUsername) {
         
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-
-        User user = optUser.get();
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
         if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
 
         user.setUsername(newUsername);

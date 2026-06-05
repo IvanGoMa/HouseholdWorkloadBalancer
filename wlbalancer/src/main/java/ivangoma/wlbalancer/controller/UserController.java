@@ -107,7 +107,7 @@ public class UserController {
     }
     
     @PatchMapping("/password/{id}")
-    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody ChangePasswordDTO changePassword){
+    public ResponseEntity<?> changePassword(@PathVariable long id, @RequestBody ChangePasswordDTO changePassword){
 
         try {
             service.changePassword(id, changePassword);
