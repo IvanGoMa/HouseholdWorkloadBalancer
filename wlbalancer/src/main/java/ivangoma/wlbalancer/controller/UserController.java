@@ -51,6 +51,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteUser(@PathVariable Long id){
 
         try {
@@ -64,6 +65,7 @@ public class UserController {
     }
 
     @GetMapping()
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers() {
 
         try {
@@ -105,7 +107,8 @@ public class UserController {
     }
     
     @PatchMapping("/password/{id}")
-    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody ChangePasswordDTO changePassword){
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> changePassword(@PathVariable long id, @RequestBody ChangePasswordDTO changePassword){
 
         try {
             service.changePassword(id, changePassword);
@@ -123,6 +126,7 @@ public class UserController {
     }
 
     @PatchMapping("/username/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> changeUsername(@PathVariable Long id, @RequestBody String newUsername){
 
         try {
@@ -136,7 +140,34 @@ public class UserController {
             return ResponseEntity.internalServerError().body("An error has occurred: " + e);
         }
     }
+
+    @PatchMapping("/password")
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDTO changePassword){
+
+        try {
+            service.changePassword(changePassword);
+            return ResponseEntity.ok("Password changed");
+        
+        } catch (BadCredentialsException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("An error has occurred: " + e);
+        }
+    }
     
-    
+    @PatchMapping("/username")
+    public ResponseEntity<?> changePassword(@RequestBody String newUsername){
+
+        try {
+            return ResponseEntity.ok(service.changeUsername(newUsername));
+        
+        } catch (BadCredentialsException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("An error has occurred: " + e);
+        }
+    }
 
 }

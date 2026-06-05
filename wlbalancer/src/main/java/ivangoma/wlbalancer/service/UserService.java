@@ -7,10 +7,13 @@ import java.util.Optional;
 
 
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import ivangoma.wlbalancer.config.JwtService;
+import ivangoma.wlbalancer.dto.AuthResponse;
 import ivangoma.wlbalancer.dto.ChangePasswordDTO;
 import ivangoma.wlbalancer.dto.UserRequestDTO;
 import ivangoma.wlbalancer.dto.UserResponseDTO;
@@ -26,6 +29,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     
 
@@ -42,12 +46,11 @@ public class UserService {
         return userMapper.toDTO(savedUser);
     }
 
+    // Admin
+    public void deleteUser(long id) {
 
-    public void deleteUser(Long id) {
-
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-        repository.delete(optUser.get()); 
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
+        repository.delete(user);
     }
 
     @Transactional
@@ -63,7 +66,7 @@ public class UserService {
         return response;
     }
 
-    public UserResponseDTO findById(Long id) {
+    public UserResponseDTO findById(long id) {
         
         Optional<User> optUser = repository.findById(id);
         if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
@@ -77,12 +80,11 @@ public class UserService {
         return userMapper.toDTO(optUser.get());
     }
 
-    public void changePassword(Long id, ChangePasswordDTO changePassword) {
+    // Admin
+    public void changePassword(long id, ChangePasswordDTO changePassword) {
         
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
 
-        User user = optUser.get();
         if (!passwordEncoder.matches(changePassword.oldPassword(), user.getPassword())) throw new BadCredentialsException("Incorrect old password");
 
         String encodedNewPassword = passwordEncoder.encode(changePassword.newPassword());
@@ -90,16 +92,42 @@ public class UserService {
         repository.save(user);
     }
 
-    public void changeUsername(Long id, String newUsername) {
+    // Admin
+    public void changeUsername(long id, String newUsername) {
         
-        Optional<User> optUser= repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
-
-        User user = optUser.get();
+        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
         if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
 
         user.setUsername(newUsername);
         repository.save(user);
         
+    }
+
+    // Self
+    @Transactional
+    public void changePassword(ChangePasswordDTO changePassword) {
+        
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = repository.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
+        
+        if (!passwordEncoder.matches(changePassword.oldPassword(), user.getPassword())) throw new BadCredentialsException("Invalid credentials");
+
+        String encodedNewPassword = passwordEncoder.encode(changePassword.newPassword());
+        user.setPassword(encodedNewPassword);
+        repository.save(user);
+    }
+
+    // Self
+    public AuthResponse changeUsername(String newUsername) {
+        
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = repository.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
+        
+        if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
+
+        user.setUsername(newUsername);
+        repository.save(user);
+        
+        return new AuthResponse(jwtService.generateToken(user));
     }
 }
