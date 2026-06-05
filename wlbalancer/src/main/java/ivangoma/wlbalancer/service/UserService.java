@@ -18,19 +18,16 @@ import ivangoma.wlbalancer.mapper.UserMapper;
 import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
-@Service
+@Service @RequiredArgsConstructor
 public class UserService {
 
     private final UserMapper userMapper;
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserMapper userMapper, UserRepository userRepository, PasswordEncoder passwordEncoder){
-        this.userMapper = userMapper;
-        this.repository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
+    
 
     public UserResponseDTO createUser(UserRequestDTO request){
 
