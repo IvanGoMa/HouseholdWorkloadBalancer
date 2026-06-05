@@ -7,7 +7,6 @@ import java.util.Optional;
 
 
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -105,29 +104,23 @@ public class UserService {
 
     // Self
     @Transactional
-    public void changePassword(ChangePasswordDTO changePassword) {
+    public void changePassword(ChangePasswordDTO changePassword, User currentUser) {
         
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = repository.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
-        
-        if (!passwordEncoder.matches(changePassword.oldPassword(), user.getPassword())) throw new BadCredentialsException("Invalid credentials");
+        if (!passwordEncoder.matches(changePassword.oldPassword(), currentUser.getPassword())) throw new BadCredentialsException("Invalid credentials");
 
         String encodedNewPassword = passwordEncoder.encode(changePassword.newPassword());
-        user.setPassword(encodedNewPassword);
-        repository.save(user);
+        currentUser.setPassword(encodedNewPassword);
+        repository.save(currentUser);
     }
 
     // Self
-    public AuthResponse changeUsername(String newUsername) {
-        
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = repository.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
+    public AuthResponse changeUsername(String newUsername, User currentUser) {  
         
         if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
 
-        user.setUsername(newUsername);
-        repository.save(user);
+        currentUser.setUsername(newUsername);
+        repository.save(currentUser);
         
-        return new AuthResponse(jwtService.generateToken(user));
+        return new AuthResponse(jwtService.generateToken(currentUser));
     }
 }

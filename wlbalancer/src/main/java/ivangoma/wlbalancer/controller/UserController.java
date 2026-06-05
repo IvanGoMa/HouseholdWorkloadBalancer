@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ivangoma.wlbalancer.dto.ChangePasswordDTO;
 import ivangoma.wlbalancer.dto.UserRequestDTO;
 import ivangoma.wlbalancer.dto.UserResponseDTO;
+import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.service.UserService;
 import jakarta.validation.Valid;
 
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -142,10 +144,10 @@ public class UserController {
     }
 
     @PatchMapping("/password")
-    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDTO changePassword){
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDTO changePassword, @AuthenticationPrincipal User currentUser){
 
         try {
-            service.changePassword(changePassword);
+            service.changePassword(changePassword, currentUser);
             return ResponseEntity.ok("Password changed");
         
         } catch (BadCredentialsException e) {
@@ -156,11 +158,12 @@ public class UserController {
         }
     }
     
+
     @PatchMapping("/username")
-    public ResponseEntity<?> changePassword(@RequestBody String newUsername){
+    public ResponseEntity<?> changePassword(@RequestBody String newUsername, @AuthenticationPrincipal User currentUser){
 
         try {
-            return ResponseEntity.ok(service.changeUsername(newUsername));
+            return ResponseEntity.ok(service.changeUsername(newUsername, currentUser));
         
         } catch (BadCredentialsException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
