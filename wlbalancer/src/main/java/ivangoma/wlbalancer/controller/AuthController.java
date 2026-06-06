@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ivangoma.wlbalancer.dto.AuthResponse;
-import ivangoma.wlbalancer.dto.LoginRequest;
-import ivangoma.wlbalancer.dto.RegisterRequest;
+import ivangoma.wlbalancer.dto.AuthResponseDto;
+import ivangoma.wlbalancer.dto.LoginRequestDto;
+import ivangoma.wlbalancer.dto.RegisterRequestDto;
 import ivangoma.wlbalancer.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,12 +20,12 @@ public class AuthController {
     private final AuthService authService;
     
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
+    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody RegisterRequestDto req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(req));
     }
 
     @PostMapping("/login")
-        public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
+        public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody LoginRequestDto req) {
         return ResponseEntity.ok(authService.login(req));
     }
 

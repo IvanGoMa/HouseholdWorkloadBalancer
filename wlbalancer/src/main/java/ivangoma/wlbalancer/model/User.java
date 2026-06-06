@@ -89,12 +89,12 @@ public class User implements UserDetails{
 
     public void addHousehold(Household household) {
         households.add(household);
-        household.getMembers().add(this);
+        household.addMember(this);
     }
 
     public void removeHousehold(Household household) {
         households.remove(household);
-        household.getMembers().remove(this);
+        household.removeMember(this);
     }
 
     @Override

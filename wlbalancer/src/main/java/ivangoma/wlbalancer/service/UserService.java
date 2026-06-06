@@ -9,10 +9,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ivangoma.wlbalancer.config.JwtService;
-import ivangoma.wlbalancer.dto.AuthResponse;
-import ivangoma.wlbalancer.dto.ChangePasswordDTO;
-import ivangoma.wlbalancer.dto.UserRequestDTO;
-import ivangoma.wlbalancer.dto.UserResponseDTO;
+import ivangoma.wlbalancer.dto.AuthResponseDto;
+import ivangoma.wlbalancer.dto.ChangePasswordDto;
+import ivangoma.wlbalancer.dto.UserRequestDto;
+import ivangoma.wlbalancer.dto.UserResponseDto;
 import ivangoma.wlbalancer.exception.AlreadyExistsException;
 import ivangoma.wlbalancer.exception.ResourceNotFoundException;
 import ivangoma.wlbalancer.mapper.UserMapper;
@@ -32,7 +32,7 @@ public class UserService {
 
     
 
-    public UserResponseDTO createUser(UserRequestDTO request){
+    public UserResponseDto createUser(UserRequestDto request){
 
         if (repository.findByUsername(request.username()).isPresent()){
             throw new AlreadyExistsException("username already in use");
@@ -53,10 +53,10 @@ public class UserService {
     }
 
     @Transactional
-    public List<UserResponseDTO> findAll() {
+    public List<UserResponseDto> findAll() {
         
         List<User> users = repository.findAll();
-        List<UserResponseDTO> response = new ArrayList<>();
+        List<UserResponseDto> response = new ArrayList<>();
 
         for(User u: users){
             response.add(userMapper.toDTO(u));
@@ -65,14 +65,14 @@ public class UserService {
         return response;
     }
 
-    public UserResponseDTO findById(long id) {
+    public UserResponseDto findById(long id) {
         
         Optional<User> optUser = repository.findById(id);
         if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
         return userMapper.toDTO(optUser.get());
     }
 
-    public UserResponseDTO findByUsername(String username) {
+    public UserResponseDto findByUsername(String username) {
 
         Optional<User> optUser = repository.findByUsername(username);
         if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
@@ -80,7 +80,7 @@ public class UserService {
     }
 
     // Admin
-    public void changePassword(long id, ChangePasswordDTO changePassword) {
+    public void changePassword(long id, ChangePasswordDto changePassword) {
         
         User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -104,7 +104,7 @@ public class UserService {
 
     // Self
     @Transactional
-    public void changePassword(ChangePasswordDTO changePassword, User currentUser) {
+    public void changePassword(ChangePasswordDto changePassword, User currentUser) {
         
         if (!passwordEncoder.matches(changePassword.oldPassword(), currentUser.getPassword())) throw new BadCredentialsException("Invalid credentials");
 
@@ -114,13 +114,13 @@ public class UserService {
     }
 
     // Self
-    public AuthResponse changeUsername(String newUsername, User currentUser) {  
+    public AuthResponseDto changeUsername(String newUsername, User currentUser) {  
         
         if (repository.findByUsername(newUsername).isPresent()) throw new AlreadyExistsException("Username already exists");
 
         currentUser.setUsername(newUsername);
         repository.save(currentUser);
         
-        return new AuthResponse(jwtService.generateToken(currentUser));
+        return new AuthResponseDto(jwtService.generateToken(currentUser));
     }
 }
