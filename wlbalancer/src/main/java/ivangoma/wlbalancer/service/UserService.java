@@ -2,12 +2,9 @@ package ivangoma.wlbalancer.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
-
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,9 +13,12 @@ import ivangoma.wlbalancer.dto.AuthResponse;
 import ivangoma.wlbalancer.dto.ChangePasswordDTO;
 import ivangoma.wlbalancer.dto.UserRequestDTO;
 import ivangoma.wlbalancer.dto.UserResponseDTO;
+import ivangoma.wlbalancer.exception.AlreadyExistsException;
+import ivangoma.wlbalancer.exception.ResourceNotFoundException;
 import ivangoma.wlbalancer.mapper.UserMapper;
 import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.repository.UserRepository;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -35,7 +35,7 @@ public class UserService {
     public UserResponseDTO createUser(UserRequestDTO request){
 
         if (repository.findByUsername(request.username()).isPresent()){
-            throw new IllegalArgumentException("username already in use");
+            throw new AlreadyExistsException("username already in use");
         }
 
         User user = userMapper.toEntity(request);
@@ -48,7 +48,7 @@ public class UserService {
     // Admin
     public void deleteUser(long id) {
 
-        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         repository.delete(user);
     }
 
@@ -68,21 +68,21 @@ public class UserService {
     public UserResponseDTO findById(long id) {
         
         Optional<User> optUser = repository.findById(id);
-        if(optUser.isEmpty()) throw new NoSuchElementException("User not found");
+        if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
         return userMapper.toDTO(optUser.get());
     }
 
     public UserResponseDTO findByUsername(String username) {
 
         Optional<User> optUser = repository.findByUsername(username);
-        if(optUser.isEmpty()) throw new UsernameNotFoundException("User not found");
+        if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
         return userMapper.toDTO(optUser.get());
     }
 
     // Admin
     public void changePassword(long id, ChangePasswordDTO changePassword) {
         
-        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(changePassword.oldPassword(), user.getPassword())) throw new BadCredentialsException("Incorrect old password");
 
@@ -94,8 +94,8 @@ public class UserService {
     // Admin
     public void changeUsername(long id, String newUsername) {
         
-        User user = repository.findById(id).orElseThrow(() -> new NoSuchElementException("User not found"));
-        if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (repository.findByUsername(newUsername).isPresent()) throw new AlreadyExistsException("Username already exists");
 
         user.setUsername(newUsername);
         repository.save(user);
@@ -116,7 +116,7 @@ public class UserService {
     // Self
     public AuthResponse changeUsername(String newUsername, User currentUser) {  
         
-        if (repository.findByUsername(newUsername).isPresent()) throw new IllegalArgumentException("Username already exists");
+        if (repository.findByUsername(newUsername).isPresent()) throw new AlreadyExistsException("Username already exists");
 
         currentUser.setUsername(newUsername);
         repository.save(currentUser);
