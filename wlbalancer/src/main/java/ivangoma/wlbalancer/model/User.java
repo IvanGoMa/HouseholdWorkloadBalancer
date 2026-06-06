@@ -17,7 +17,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,14 +44,20 @@ public class User implements UserDetails{
     @UpdateTimestamp
     private Timestamp updatedAt;
 
-    @ManyToMany(mappedBy = "members")
-    private List<Household> households;
+    @OneToMany(mappedBy = "user")
+    private List<HouseholdMember> memberOf;
 
     @OneToMany(mappedBy = "assignedTo")
     private List<TaskOccurrence> assignedTasks;
 
     @OneToMany(mappedBy = "completedBy")
     private List<TaskCompleted> completedTasks;
+
+    @OneToMany(mappedBy = "creator")
+    private List<HouseholdInvitation> createdInvitations;
+
+    @OneToMany(mappedBy = "invitedUser")
+    private List<HouseholdInvitation> receivedInvitations;
 
     @Enumerated(EnumType.STRING)
     private Role role;
@@ -82,19 +87,29 @@ public class User implements UserDetails{
         task.setAssignedTo(this);
     }
 
+    public void removeAssignedTask(TaskOccurrence task) {
+        assignedTasks.remove(task);
+        task.setAssignedTo(null);
+    }
+
     public void addCompletedTask(TaskCompleted task) {
         completedTasks.add(task);
         task.setCompletedBy(this);
     }
 
-    public void addHousehold(Household household) {
-        households.add(household);
-        household.addMember(this);
+    public void removeCompletedTask(TaskCompleted task) {
+        completedTasks.remove(task);
+        task.setCompletedBy(null);
     }
 
-    public void removeHousehold(Household household) {
-        households.remove(household);
-        household.removeMember(this);
+    public void addMembership(HouseholdMember membership) {
+        memberOf.add(membership);
+        membership.setUser(this);
+    }
+
+    public void removeMembership(HouseholdMember membership) {
+        memberOf.remove(membership);
+        membership.setUser(null);
     }
 
     @Override
