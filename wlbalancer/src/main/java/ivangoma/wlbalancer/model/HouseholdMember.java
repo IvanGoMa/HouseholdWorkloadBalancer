@@ -30,4 +30,10 @@ public class HouseholdMember {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    public HouseholdMember(User user, Household household, Role role){
+        this.user = user;
+        this.household = household;
+        this.role = role;
+    }
 }

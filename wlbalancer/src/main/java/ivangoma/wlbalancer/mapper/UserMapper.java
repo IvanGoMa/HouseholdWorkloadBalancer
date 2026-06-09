@@ -16,7 +16,7 @@ public class UserMapper {
         return new User(dto.username(), dto.password(), now, now);
     }
 
-    public UserResponseDto toDTO (User user){
+    public UserResponseDto toDto (User user){
         return new UserResponseDto(user.getId(), user.getUsername());
     }
 }

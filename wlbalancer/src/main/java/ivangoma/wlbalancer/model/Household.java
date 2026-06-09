@@ -35,7 +35,7 @@ public class Household {
     @UpdateTimestamp
     private Timestamp updatedAt;
 
-    @OneToMany(mappedBy = "houshold")
+    @OneToMany(mappedBy = "household")
     private List<HouseholdMember> members = new ArrayList<>();
 
     @OneToMany(mappedBy = "household")

@@ -1,11 +1,14 @@
 package ivangoma.wlbalancer.model;
 
-import java.security.Timestamp;
+import java.sql.Timestamp;
+import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,10 +27,10 @@ public class HouseholdInvitation {
     private Long id;
 
     @Column(nullable = false)
-    private String token;
+    private String token = UUID.randomUUID().toString();
 
-    @Column(nullable = false)
-    private InvitationStatus status = InvitationStatus.PENDING;
+    @Enumerated(EnumType.STRING)
+    private InvitationStatus invitationStatus = InvitationStatus.PENDING;
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -45,7 +48,12 @@ public class HouseholdInvitation {
 
     @ManyToOne
     @JoinColumn(name = "created_by")
-    private User creator;
+    private User createdBy;
     
+    public HouseholdInvitation(Household household, User invitedUser, User createdBy){
+        this.household = household;
+        this.invitedUser = invitedUser;
+        this.createdBy = createdBy;
+    }
     
 }

@@ -53,7 +53,7 @@ public class User implements UserDetails{
     @OneToMany(mappedBy = "completedBy")
     private List<TaskCompleted> completedTasks;
 
-    @OneToMany(mappedBy = "creator")
+    @OneToMany(mappedBy = "createdBy")
     private List<HouseholdInvitation> createdInvitations;
 
     @OneToMany(mappedBy = "invitedUser")

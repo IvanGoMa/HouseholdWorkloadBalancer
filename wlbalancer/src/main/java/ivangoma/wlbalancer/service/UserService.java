@@ -42,7 +42,7 @@ public class UserService {
         
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = repository.save(user);
-        return userMapper.toDTO(savedUser);
+        return userMapper.toDto(savedUser);
     }
 
     // Admin
@@ -59,7 +59,7 @@ public class UserService {
         List<UserResponseDto> response = new ArrayList<>();
 
         for(User u: users){
-            response.add(userMapper.toDTO(u));
+            response.add(userMapper.toDto(u));
         }
 
         return response;
@@ -69,14 +69,14 @@ public class UserService {
         
         Optional<User> optUser = repository.findById(id);
         if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
-        return userMapper.toDTO(optUser.get());
+        return userMapper.toDto(optUser.get());
     }
 
     public UserResponseDto findByUsername(String username) {
 
         Optional<User> optUser = repository.findByUsername(username);
         if(optUser.isEmpty()) throw new ResourceNotFoundException("User not found");
-        return userMapper.toDTO(optUser.get());
+        return userMapper.toDto(optUser.get());
     }
 
     // Admin
