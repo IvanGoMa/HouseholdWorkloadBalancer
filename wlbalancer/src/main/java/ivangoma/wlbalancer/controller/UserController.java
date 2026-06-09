@@ -3,9 +3,9 @@ package ivangoma.wlbalancer.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ivangoma.wlbalancer.dto.ChangePasswordDTO;
-import ivangoma.wlbalancer.dto.UserRequestDTO;
-import ivangoma.wlbalancer.dto.UserResponseDTO;
+import ivangoma.wlbalancer.dto.ChangePasswordDto;
+import ivangoma.wlbalancer.dto.UserRequestDto;
+import ivangoma.wlbalancer.dto.UserResponseDto;
 import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.service.UserService;
 import jakarta.validation.Valid;
@@ -38,9 +38,9 @@ public class UserController {
 
     @PostMapping()
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> createUser(@Valid @RequestBody UserRequestDTO user) {
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserRequestDto user) {
   
-        UserResponseDTO response = service.createUser(user);
+        UserResponseDto response = service.createUser(user);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);         
     }
 
@@ -56,27 +56,27 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers() {
 
-        List<UserResponseDTO> users = service.findAll();
+        List<UserResponseDto> users = service.findAll();
         return ResponseEntity.ok(users);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getUser(@PathVariable Long id) {
 
-        UserResponseDTO user = service.findById(id);
+        UserResponseDto user = service.findById(id);
         return ResponseEntity.ok(user);
     }
 
     @GetMapping("/username/{username}")
     public ResponseEntity<?> getUserByUsername(@PathVariable String username) {
 
-        UserResponseDTO user = service.findByUsername(username);
+        UserResponseDto user = service.findByUsername(username);
         return ResponseEntity.ok(user);
     }
     
     @PatchMapping("/password/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> changePassword(@PathVariable long id, @RequestBody ChangePasswordDTO changePassword){
+    public ResponseEntity<?> changePassword(@PathVariable long id, @RequestBody ChangePasswordDto changePassword){
 
         service.changePassword(id, changePassword);
         return ResponseEntity.ok("Password changed");
@@ -91,7 +91,7 @@ public class UserController {
     }
 
     @PatchMapping("/password")
-    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDTO changePassword, @AuthenticationPrincipal User currentUser){
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto changePassword, @AuthenticationPrincipal User currentUser){
 
         service.changePassword(changePassword, currentUser);
         return ResponseEntity.ok("Password changed");

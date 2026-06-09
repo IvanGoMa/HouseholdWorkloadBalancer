@@ -6,9 +6,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ivangoma.wlbalancer.config.JwtService;
-import ivangoma.wlbalancer.dto.AuthResponse;
-import ivangoma.wlbalancer.dto.LoginRequest;
-import ivangoma.wlbalancer.dto.RegisterRequest;
+import ivangoma.wlbalancer.dto.AuthResponseDto;
+import ivangoma.wlbalancer.dto.LoginRequestDto;
+import ivangoma.wlbalancer.dto.RegisterRequestDto;
 import ivangoma.wlbalancer.model.Role;
 import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.repository.UserRepository;
@@ -24,7 +24,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     @SuppressWarnings("null")
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponseDto register(RegisterRequestDto request) {
 
         if (userRepository.existsByUsername(request.username()))
             throw new IllegalArgumentException("El username ja existeix");
@@ -36,13 +36,13 @@ public class AuthService {
         .build();
         userRepository.save(user);
         
-        return new AuthResponse(jwtService.generateToken(user));
+        return new AuthResponseDto(jwtService.generateToken(user));
     }
 
-    public AuthResponse login(LoginRequest request) {
+    public AuthResponseDto login(LoginRequestDto request) {
     
     authenticationManager.authenticate( new UsernamePasswordAuthenticationToken(request.username(), request.password()));
     User user = userRepository.findByUsername(request.username()).orElseThrow();
-    return new AuthResponse(jwtService.generateToken(user));
+    return new AuthResponseDto(jwtService.generateToken(user));
     }
 }

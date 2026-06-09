@@ -16,8 +16,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ivangoma.wlbalancer.config.JwtService;
-import ivangoma.wlbalancer.dto.UserRequestDTO;
-import ivangoma.wlbalancer.dto.UserResponseDTO;
+import ivangoma.wlbalancer.dto.UserRequestDto;
+import ivangoma.wlbalancer.dto.UserResponseDto;
 import ivangoma.wlbalancer.mapper.UserMapper;
 import ivangoma.wlbalancer.model.User;
 import ivangoma.wlbalancer.repository.UserRepository;
@@ -45,11 +45,11 @@ public class UserServiceTest {
     @SuppressWarnings("null")
     @Test
     void shouldCreateUser() {
-        UserRequestDTO request = new UserRequestDTO("ivan", "pass");
+        UserRequestDto request = new UserRequestDto("ivan", "pass");
         User savedUser = mapper.toEntity(request);
         savedUser.setId(1l);
         when(repo.save(any())).thenReturn(savedUser);
-        UserResponseDTO response = new UserResponseDTO(1l,"ivan");
+        UserResponseDto response = new UserResponseDto(1l,"ivan");
 
         assertEquals(response,service.createUser(request));
     }
@@ -58,7 +58,7 @@ public class UserServiceTest {
     void shouldThrowUsernameAlreadyExists() {
 
         when(repo.findByUsername("ivan")).thenReturn(Optional.of(new User()));
-        UserRequestDTO request = new UserRequestDTO("ivan", "pass");
+        UserRequestDto request = new UserRequestDto("ivan", "pass");
 
         assertThrows(IllegalArgumentException.class, () ->  service.createUser(request));
     }

@@ -1,17 +1,23 @@
 package ivangoma.wlbalancer.model;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @AllArgsConstructor @NoArgsConstructor
 @Entity
 public class Household {
     
@@ -21,95 +27,53 @@ public class Household {
 
     @Column(nullable = false)
     private String name;
+
+    @CreationTimestamp
+    @Column(updatable = false)
     private Timestamp createdAt;
+
+    @UpdateTimestamp
     private Timestamp updatedAt;
 
-    @ManyToMany
-    @JoinTable(
-        name = "household_member",
-        joinColumns = @JoinColumn(name = "household_id"),
-        inverseJoinColumns = @JoinColumn(name = "user_id")
-    )
-    private List<User> members;
+    @OneToMany(mappedBy = "household")
+    private List<HouseholdMember> members = new ArrayList<>();
 
     @OneToMany(mappedBy = "household")
-    private List<TaskOccurrence> taskOccurrences;
+    private List<TaskOccurrence> taskOccurrences = new ArrayList<>();
 
     @OneToMany(mappedBy = "household")
-    private List<RecurringTask> recurringTasks;
+    private List<RecurringTask> recurringTasks = new ArrayList<>();
 
-    public Household() {
-    }
+    @OneToMany(mappedBy = "household")
+    private List<HouseholdInvitation> invitations = new ArrayList<>();
 
-    public Household(Long id, String name, Timestamp createdAt, Timestamp updatedAt, List<User> members,
-            List<TaskOccurrence> taskOccurrences, List<RecurringTask> recurringTasks) {
-        this.id = id;
-        this.name = name;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.members = members;
-        this.taskOccurrences = taskOccurrences;
-        this.recurringTasks = recurringTasks;
+    public void addMember(HouseholdMember member) {
+        members.add(member);
+        member.setHousehold(this);
     }
 
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-    public Timestamp getCreatedAt() {
-        return createdAt;
-    }
-    public void setCreatedAt(Timestamp createdAt) {
-        this.createdAt = createdAt;
-    }
-    public Timestamp getUpdatedAt() {
-        return updatedAt;
-    }
-    public void setUpdatedAt(Timestamp updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-    public List<User> getMembers() {
-        return members;
-    }
-    public void setMembers(List<User> members) {
-        this.members = members;
-    }
-    public List<TaskOccurrence> getTaskOccurrences() {
-        return taskOccurrences;
-    }
-    public void setTaskOccurrences(List<TaskOccurrence> taskOccurrences) {
-        this.taskOccurrences = taskOccurrences;
-    }
-    public List<RecurringTask> getRecurringTasks() {
-        return recurringTasks;
-    }
-    public void setRecurringTasks(List<RecurringTask> recurringTasks) {
-        this.recurringTasks = recurringTasks;
-    }
-
-    public void addMember(User user) {
-        this.members.add(user);
-    }
-
-    public void removeMember(User user) {
-        this.members.remove(user);
+    public void removeMember(HouseholdMember member) {
+        members.remove(member);
+        member.setHousehold(null);
     }
 
     public void addTaskOccurrence(TaskOccurrence taskOcurrence) {
-        this.taskOccurrences.add(taskOcurrence);
+        taskOccurrences.add(taskOcurrence);
         taskOcurrence.setHousehold(this);
     }
 
+    public void removeTaskOccurrence(TaskOccurrence taskOcurrence) {
+        taskOccurrences.remove(taskOcurrence);
+        taskOcurrence.setHousehold(null);
+    }
+
     public void addRecurringTask(RecurringTask recurringTask) {
-        this.recurringTasks.add(recurringTask);
+        recurringTasks.add(recurringTask);
         recurringTask.setHousehold(this);
+    }
+
+    public void removeRecurringTask(RecurringTask recurringTask) {
+        recurringTasks.remove(recurringTask);
+        recurringTask.setHousehold(null);
     }
 }
