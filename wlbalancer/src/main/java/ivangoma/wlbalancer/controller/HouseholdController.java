@@ -23,16 +23,6 @@ public class HouseholdController {
 
     private final HouseholdService service;
 
-    /*
-    //TODO
-    @GetMapping()
-    public ResponseEntity<?> getMyHouseholds(@AuthenticationPrincipal User currentUser) {
-        
-        List<HouseholdSummaryDto> households = service.findAllMyHouseholds(currentUser.getId());
-        return ResponseEntity.ok(households);
-    }
-    */
-
     @PostMapping()
     public ResponseEntity<?> createHousehold(@AuthenticationPrincipal User currentUser, @RequestBody HouseholdRequestDto req) {
         
